@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MathHelper | {% block title %}{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body { background: #f0f4f8; font-family: 'Segoe UI', system-ui; }
+        .navbar-brand { font-weight: 700; color: #1e3a5f; }
+        .btn-primary { background-color: #2c4c6e; border-color: #2c4c6e; }
+        .difficulty-easy { background: #e6f7e6; color: #2c6e2c; }
+        .difficulty-hard { background: #fff0e0; color: #b85c00; }
+        .difficulty-ultra { background: #ffe0e0; color: #b33; }
+        .task-image svg { max-width: 100px; height: auto; }
+        .flash-message { position: fixed; top: 70px; right: 20px; z-index: 999; }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg bg-white shadow-sm">
+    <div class="container">
+        <a class="navbar-brand" href="{{ url_for('index') }}"><i class="fas fa-calculator"></i> MathHelper</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('index') }}">Главная</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('theory') }}">Теория</a></li>
+                {% if current_user.is_authenticated %}
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('practice') }}">Практика</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('progress') }}">Прогресс</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('profile') }}">Личный кабинет</a></li>
+                    {% if current_user.is_admin %}
+                        <li class="nav-item"><a class="nav-link text-danger" href="{{ url_for('admin_panel') }}">Админ</a></li>
+                    {% endif %}
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('logout') }}">Выйти ({{ current_user.username }})</a></li>
+                {% else %}
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('login') }}">Войти</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('register') }}">Регистрация</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+<div class="flash-message">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">{{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+        {% endfor %}
+    {% endwith %}
+</div>
+<div class="container py-4">
+    {% block content %}{% endblock %}
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

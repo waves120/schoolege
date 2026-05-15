@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Главная{% endblock %}
+{% block content %}
+<div class="text-center">
+    <h1 class="display-4 fw-bold text-dark">Готовься к ВПР и ОГЭ с MathHelper</h1>
+    <p class="lead">200+ задач, интерактивный таймер, AI-помощник и персональный прогресс</p>
+    <a href="{{ url_for('practice') if current_user.is_authenticated else url_for('register') }}" class="btn btn-primary btn-lg mt-3">Начать подготовку</a>
+</div>
+<div class="row mt-5 g-4">
+    <div class="col-md-4">
+        <div class="card p-3 text-center h-100">
+            <i class="fas fa-hourglass-half fa-3x text-primary"></i>
+            <h3 class="mt-2">Таймер</h3>
+            <p>Запусти таймер на задачу — по истечении покажет решение</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3 text-center h-100">
+            <i class="fas fa-layer-group fa-3x text-primary"></i>
+            <h3 class="mt-2">3 уровня сложности</h3>
+            <p>Лёгкие / Сложные / Ultra Hard</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3 text-center h-100">
+            <i class="fas fa-brain fa-3x text-primary"></i>
+            <h3 class="mt-2">AI-помощник</h3>
+            <p>Спроси формулу — получи объяснение</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

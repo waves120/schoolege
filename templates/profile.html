@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Личный кабинет{% endblock %}
+{% block content %}
+<h2>👤 Личный кабинет: {{ current_user.username }}</h2>
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">📤 Добавить свою задачу</div>
+            <div class="card-body">
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+                    <div class="mb-3">{{ form.text.label }} {{ form.text(class="form-control", rows=3) }}</div>
+                    <div class="mb-3">{{ form.answer.label }} {{ form.answer(class="form-control") }}</div>
+                    <div class="mb-3">{{ form.solution.label }} {{ form.solution(class="form-control", rows=3) }}</div>
+                    <div class="row">
+                        <div class="col-md-4">{{ form.difficulty.label }} {{ form.difficulty(class="form-select") }}</div>
+                        <div class="col-md-4">{{ form.grade.label }} {{ form.grade(class="form-control") }}</div>
+                        <div class="col-md-4">{{ form.topic.label }} {{ form.topic(class="form-control") }}</div>
+                    </div>
+                    {{ form.submit(class="btn btn-primary mt-3") }}
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">📋 Мои загруженные задачи</div>
+            <div class="card-body">
+                {% if user_tasks %}
+                    <ul class="list-group">
+                    {% for task in user_tasks %}
+                        <li class="list-group-item">
+                            <strong>{{ task.text[:80] }}...</strong><br>
+                            Статус:
+                            {% if task.status == 'pending' %}⏳ на модерации
+                            {% elif task.status == 'approved' %}✅ одобрена
+                            {% else %}❌ отклонена{% endif %}
+                            <span class="text-muted small"> ({{ task.created_at.strftime('%d.%m.%Y') }})</span>
+                        </li>
+                    {% endfor %}
+                    </ul>
+                {% else %}
+                    <p>Вы ещё не загружали задачи.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

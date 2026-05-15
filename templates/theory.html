@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Теория{% endblock %}
+{% block content %}
+<h2 class="mb-4">📘 Теоретический материал</h2>
+
+<div class="accordion" id="theoryAccordion">
+    <!-- 7 класс -->
+    <div class="accordion-item">
+        <h2 class="accordion-header" id="headingSeven">
+            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSeven">
+                📗 7 класс
+            </button>
+        </h2>
+        <div id="collapseSeven" class="accordion-collapse collapse show" data-bs-parent="#theoryAccordion">
+            <div class="accordion-body">
+                <h5>📏 Действия с дробями</h5>
+                <p>Сложение, вычитание: привести к общему знаменателю. Умножение: числитель на числитель, знаменатель на знаменатель. Деление: умножить на обратную дробь.</p>
+                <h5>📐 Линейные уравнения</h5>
+                <p><code>ax + b = 0 → x = -b/a</code></p>
+                <h5>📊 Проценты</h5>
+                <p>1% = 1/100. Чтобы найти процент от числа, умножить число на процент и разделить на 100.</p>
+                <h5>📈 Графики линейных функций</h5>
+                <p><code>y = kx + b</code>, k — угловой коэффициент, b — сдвиг по оси y.</p>
+            </div>
+        </div>
+    </div>
+    <!-- 8 класс -->
+    <div class="accordion-item">
+        <h2 class="accordion-header" id="headingEight">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseEight">
+                📘 8 класс
+            </button>
+        </h2>
+        <div id="collapseEight" class="accordion-collapse collapse" data-bs-parent="#theoryAccordion">
+            <div class="accordion-body">
+                <h5>🔢 Квадратные уравнения</h5>
+                <p><code>ax² + bx + c = 0</code>, дискриминант <code>D = b² - 4ac</code>, корни <code>x = (-b ± √D)/(2a)</code>.</p>
+                <h5>📐 Теорема Пифагора</h5>
+                <p>В прямоугольном треугольнике: <code>c² = a² + b²</code>, где c — гипотенуза.</p>
+                <h5>📏 Средняя линия треугольника и трапеции</h5>
+                <p>Средняя линия треугольника параллельна основанию и равна его половине. Средняя линия трапеции равна полусумме оснований.</p>
+                <h5>📊 Площади фигур</h5>
+                <p>Прямоугольник: <code>S = a·b</code>. Треугольник: <code>S = ½·a·h</code>. Трапеция: <code>S = ½·(a+b)·h</code>.</p>
+            </div>
+        </div>
+    </div>
+    <!-- 9 класс -->
+    <div class="accordion-item">
+        <h2 class="accordion-header" id="headingNine">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseNine">
+                📙 9 класс
+            </button>
+        </h2>
+        <div id="collapseNine" class="accordion-collapse collapse" data-bs-parent="#theoryAccordion">
+            <div class="accordion-body">
+                <h5>📈 Прогрессии</h5>
+                <p>Арифметическая: <code>aₙ = a₁ + (n-1)d</code>, <code>Sₙ = (2a₁ + (n-1)d)·n/2</code>.<br>
+                Геометрическая: <code>bₙ = b₁·qⁿ⁻¹</code>, <code>Sₙ = b₁·(qⁿ - 1)/(q - 1)</code>.</p>
+                <h5>📐 Тригонометрия</h5>
+                <p><code>sin²α + cos²α = 1</code>, <code>tan α = sinα / cosα</code>.</p>
+                <h5>📊 Вероятность</h5>
+                <p><code>P(A) = m/n</code>, где m — благоприятные исходы, n — общее число исходов.</p>
+                <h5>📏 Векторы</h5>
+                <p>Сложение, вычитание, скалярное произведение: <code>a·b = |a|·|b|·cos α</code>.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-4">
+    <h4>📌 Формулы для решения задач на клетчатой бумаге</h4>
+    <ul>
+        <li><strong>Теорема Пифагора:</strong> <code>c = √(a² + b²)</code></li>
+        <li><strong>Формула Пика:</strong> <code>S = В + Г/2 - 1</code>, где В — узлы внутри, Г — узлы на границе.</li>
+        <li><strong>Расстояние между точками:</strong> <code>d = √((x₂-x₁)² + (y₂-y₁)²)</code>.</li>
+    </ul>
+</div>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Админ-панель{% endblock %}
+{% block content %}
+<h2>🔧 Администрирование</h2>
+
+<ul class="nav nav-tabs mb-4" id="adminTabs" role="tablist">
+    <li class="nav-item">
+        <button class="nav-link active" id="pending-tab" data-bs-toggle="tab" data-bs-target="#pending" type="button" role="tab">
+            На модерации <span class="badge bg-warning">{{ pending_tasks|length }}</span>
+        </button>
+    </li>
+    <li class="nav-item">
+        <button class="nav-link" id="approved-tab" data-bs-toggle="tab" data-bs-target="#approved" type="button" role="tab">
+            Одобренные задачи <span class="badge bg-success">{{ approved_tasks|length }}</span>
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content">
+    <!-- Вкладка: задачи на модерации -->
+    <div class="tab-pane fade show active" id="pending" role="tabpanel">
+        {% if pending_tasks %}
+            <div class="row">
+                {% for task in pending_tasks %}
+                    <div class="col-md-6 mb-3">
+                        <div class="card">
+                            <div class="card-body">
+                                <p><strong>Условие:</strong> {{ task.text }}</p>
+                                <p><strong>Ответ:</strong> {{ task.answer }}</p>
+                                <p><strong>Решение:</strong> {{ task.solution[:100] }}...</p>
+                                <p><strong>Класс:</strong> {{ task.grade }} | <strong>Сложность:</strong> {{ task.difficulty }} | <strong>Тема:</strong> {{ task.topic }}</p>
+                                {% if task.image_file %}
+                                    <p><strong>Рисунок:</strong><br><img src="{{ url_for('static', filename=task.image_file) }}" style="max-height: 100px; max-width: 100px;"></p>
+                                {% elif task.image_svg %}
+                                    <p><strong>Рисунок (SVG):</strong><br>{{ task.image_svg|safe }}</p>
+                                {% endif %}
+                                <p><strong>Автор:</strong> {{ task.author.username }} (ID: {{ task.user_id }})</p>
+                                <div class="btn-group" role="group">
+                                    <a href="{{ url_for('approve_task', task_id=task.id) }}" class="btn btn-success btn-sm">✅ Одобрить</a>
+                                    <a href="{{ url_for('reject_task', task_id=task.id) }}" class="btn btn-warning btn-sm">❌ Отклонить</a>
+                                    <a href="{{ url_for('delete_pending_task', task_id=task.id) }}" class="btn btn-danger btn-sm" onclick="return confirm('Удалить задачу из очереди? Это действие необратимо.')">🗑️ Удалить</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p>Нет задач на модерацию.</p>
+        {% endif %}
+    </div>
+
+    <!-- Вкладка: одобренные задачи -->
+    <div class="tab-pane fade" id="approved" role="tabpanel">
+        {% if approved_tasks %}
+            <div class="row">
+                {% for task in approved_tasks %}
+                    <div class="col-md-6 mb-3">
+                        <div class="card">
+                            <div class="card-body">
+                                <p><strong>ID:</strong> {{ task.id }}</p>
+                                <p><strong>Условие:</strong> {{ task.text }}</p>
+                                <p><strong>Ответ:</strong> {{ task.answer }}</p>
+                                <p><strong>Класс:</strong> {{ task.grade }} | <strong>Сложность:</strong> {{ task.difficulty }} | <strong>Тема:</strong> {{ task.topic }}</p>
+                                {% if task.image_file %}
+                                    <p><strong>Рисунок:</strong><br><img src="{{ url_for('static', filename=task.image_file) }}" style="max-height: 100px;"></p>
+                                {% elif task.image_svg %}
+                                    <p><strong>Рисунок (SVG):</strong><br>{{ task.image_svg|safe }}</p>
+                                {% endif %}
+                                <p><strong>Добавлена:</strong> {{ task.created_at.strftime('%d.%m.%Y %H:%M') }}</p>
+                                <a href="{{ url_for('delete_approved_task', task_id=task.id) }}" class="btn btn-danger btn-sm" onclick="return confirm('Удалить эту задачу навсегда? Прогресс пользователей по ней также будет потерян.')">🗑️ Удалить задачу</a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p>Нет одобренных задач.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

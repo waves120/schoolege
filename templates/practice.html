@@ -1,0 +1,283 @@
+{% extends "base.html" %}
+{% block title %}Практика{% endblock %}
+{% block content %}
+{% set is_adult = user_age is not none and user_age > 16 %}
+{% if is_adult %}
+    <div class="alert alert-info mb-3">🔓 Вам больше 16 лет. Вы можете смотреть решение сразу, таймер не обязателен.</div>
+{% endif %}
+
+<h2 class="mb-4">📚 Решение задач</h2>
+
+<div class="card p-3 mb-4">
+    <form method="get" action="{{ url_for('practice') }}" class="row g-3">
+        <div class="col-md-3">
+            <label>Класс</label>
+            <select name="grade" class="form-select">
+                <option value="all" {% if current_grade=='all' %}selected{% endif %}>Все</option>
+                <option value="7" {% if current_grade=='7' %}selected{% endif %}>7</option>
+                <option value="8" {% if current_grade=='8' %}selected{% endif %}>8</option>
+                <option value="9" {% if current_grade=='9' %}selected{% endif %}>9</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label>Сложность</label>
+            <select name="difficulty" class="form-select">
+                <option value="all" {% if current_difficulty=='all' %}selected{% endif %}>Все</option>
+                <option value="easy" {% if current_difficulty=='easy' %}selected{% endif %}>Лёгкие</option>
+                <option value="hard" {% if current_difficulty=='hard' %}selected{% endif %}>Сложные</option>
+                <option value="ultra" {% if current_difficulty=='ultra' %}selected{% endif %}>Ultra Hard</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label>Тема</label>
+            <select name="topic" class="form-select">
+                <option value="all" {% if current_topic=='all' %}selected{% endif %}>Все</option>
+                {% for t in all_topics %}
+                    <option value="{{ t }}" {% if current_topic==t %}selected{% endif %}>{{ t }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3 align-self-end">
+            <button type="submit" class="btn btn-primary w-100">Применить</button>
+        </div>
+    </form>
+</div>
+
+{% for task in tasks %}
+    {% set progress = user_progress.get(task.id) %}
+    {% set completed = progress.completed if progress else False %}
+    {% set correct_given = progress.correct_answer_given if progress else False %}
+    <div class="card mb-4 task-card" data-task-id="{{ task.id }}">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge difficulty-{{ task.difficulty }}">{{ task.difficulty|capitalize }}</span>
+                <span class="badge bg-secondary">{{ task.grade }} класс</span>
+                <span class="badge bg-info">{{ task.topic }}</span>
+            </div>
+            <div class="row">
+                <div class="col-md-2 text-center">
+                    <div class="task-image" style="min-height: 100px; background-color: #f8fafc; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                        {% if task.image_svg %}
+                            {{ task.image_svg|safe }}
+                        {% else %}
+                            <div style="width: 100px; height: 100px;"></div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="col-md-10">
+                    <p class="fw-bold">{{ task.text }}</p>
+                    <div class="row mt-2">
+                        <div class="col-auto">
+                            <input type="text" class="form-control form-control-sm answer-input" placeholder="Ваш ответ" id="ans-{{ task.id }}">
+                        </div>
+                        <div class="col-auto">
+                            <button class="btn btn-sm btn-outline-primary check-btn" data-task-id="{{ task.id }}">Проверить</button>
+                        </div>
+                        <div class="col-auto">
+                            <span id="fb-{{ task.id }}" class="answer-feedback"></span>
+                        </div>
+                    </div>
+                    <div class="mt-2 d-flex flex-wrap gap-2 align-items-center">
+                        <div class="timer-container d-flex gap-1 align-items-center bg-light p-1 rounded">
+                            <button class="btn btn-sm btn-outline-secondary timer-set" data-task-id="{{ task.id }}">⏱️</button>
+                            <span class="timer-display" id="timer-{{ task.id }}">--:--</span>
+                            <button class="btn btn-sm btn-outline-success timer-start" data-task-id="{{ task.id }}">▶</button>
+                            <button class="btn btn-sm btn-outline-danger timer-stop" data-task-id="{{ task.id }}">⏹️</button>
+                        </div>
+                        {% if is_adult %}
+                            <button class="btn btn-sm btn-info solution-btn" data-task-id="{{ task.id }}">📖 Решение</button>
+                        {% else %}
+                            <button class="btn btn-sm btn-secondary solution-btn" data-task-id="{{ task.id }}" disabled>📖 Решение</button>
+                        {% endif %}
+                        <button class="btn btn-sm complete-btn {% if completed %}btn-success{% else %}btn-secondary{% endif %}" data-task-id="{{ task.id }}" {% if not correct_given %}disabled{% endif %}>
+                            <i class="fas {% if completed %}fa-check{% else %}fa-circle{% endif %}"></i> {% if completed %}Выполнено{% else %}Отметить{% endif %}
+                        </button>
+                    </div>
+                    <div class="solution-panel mt-3 p-3 bg-light rounded" id="solution-{{ task.id }}" style="display: none;">
+                        {{ task.solution|safe }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endfor %}
+
+<nav aria-label="Page navigation">
+    <ul class="pagination justify-content-center">
+        {% if pagination.has_prev %}
+            <li class="page-item"><a class="page-link" href="{{ url_for('practice', page=pagination.prev_num, grade=current_grade, difficulty=current_difficulty, topic=current_topic) }}">Назад</a></li>
+        {% endif %}
+        {% for p in pagination.iter_pages() %}
+            {% if p %}
+                <li class="page-item {% if p == pagination.page %}active{% endif %}"><a class="page-link" href="{{ url_for('practice', page=p, grade=current_grade, difficulty=current_difficulty, topic=current_topic) }}">{{ p }}</a></li>
+            {% else %}
+                <li class="page-item disabled"><span class="page-link">...</span></li>
+            {% endif %}
+        {% endfor %}
+        {% if pagination.has_next %}
+            <li class="page-item"><a class="page-link" href="{{ url_for('practice', page=pagination.next_num, grade=current_grade, difficulty=current_difficulty, topic=current_topic) }}">Вперёд</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let timers = {};
+    const isAdult = {{ 'true' if is_adult else 'false' }};
+
+    function startTimer(taskId, seconds) {
+        if (timers[taskId]) clearInterval(timers[taskId]);
+        let remaining = seconds;
+        const display = document.getElementById(`timer-${taskId}`);
+        timers[taskId] = setInterval(() => {
+            if (remaining <= 1) {
+                clearInterval(timers[taskId]);
+                delete timers[taskId];
+                display.textContent = "0:00";
+                if (!isAdult) {
+                    const solBtn = document.querySelector(`.solution-btn[data-task-id="${taskId}"]`);
+                    if (solBtn) {
+                        solBtn.disabled = false;
+                        solBtn.classList.remove('btn-secondary');
+                        solBtn.classList.add('btn-info');
+                    }
+                    const panel = document.getElementById(`solution-${taskId}`);
+                    if (panel) panel.style.display = 'block';
+                }
+            } else {
+                remaining--;
+                const mins = Math.floor(remaining / 60);
+                const secs = remaining % 60;
+                display.textContent = `${mins}:${secs.toString().padStart(2,'0')}`;
+            }
+        }, 1000);
+    }
+
+    function stopTimer(taskId) {
+        if (timers[taskId]) {
+            clearInterval(timers[taskId]);
+            delete timers[taskId];
+            document.getElementById(`timer-${taskId}`).textContent = "--:--";
+        }
+    }
+
+    window.addEventListener('beforeunload', () => {
+        for (let id in timers) clearInterval(timers[id]);
+    });
+
+    document.querySelectorAll('.timer-set').forEach(btn => {
+        btn.addEventListener('click', () => {
+            if (isAdult) {
+                alert("Вам больше 16 лет, таймер не обязателен. Вы можете сразу открыть решение.");
+                return;
+            }
+            const taskId = btn.dataset.taskId;
+            let mins = prompt("Время в минутах (1-60)", "2");
+            mins = parseInt(mins);
+            if (!isNaN(mins) && mins >=1 && mins <=60) startTimer(taskId, mins*60);
+        });
+    });
+    document.querySelectorAll('.timer-start').forEach(btn => {
+        btn.addEventListener('click', () => {
+            if (isAdult) {
+                alert("Вам больше 16 лет, таймер не обязателен. Вы можете сразу открыть решение.");
+                return;
+            }
+            const taskId = btn.dataset.taskId;
+            if (!timers[taskId]) {
+                let mins = prompt("Время в минутах (1-60)", "2");
+                mins = parseInt(mins);
+                if (!isNaN(mins) && mins >=1 && mins <=60) startTimer(taskId, mins*60);
+            }
+        });
+    });
+    document.querySelectorAll('.timer-stop').forEach(btn => {
+        btn.addEventListener('click', () => stopTimer(btn.dataset.taskId));
+    });
+
+    document.querySelectorAll('.check-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            const taskId = btn.dataset.taskId;
+            const answerInput = document.getElementById(`ans-${taskId}`);
+            const userAnswer = answerInput.value;
+            const fbSpan = document.getElementById(`fb-${taskId}`);
+            const completeBtn = document.querySelector(`.complete-btn[data-task-id="${taskId}"]`);
+
+            btn.disabled = true;
+            const originalText = btn.innerHTML;
+            btn.innerHTML = 'Проверяю...';
+
+            try {
+                const response = await fetch('/check_answer', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({task_id: taskId, user_answer: userAnswer})
+                });
+                const data = await response.json();
+                if (data.correct) {
+                    fbSpan.innerHTML = '✓ Верно! Теперь можно отметить задачу.';
+                    fbSpan.className = 'answer-feedback correct';
+                    if (completeBtn) {
+                        completeBtn.disabled = false;
+                        completeBtn.classList.remove('btn-secondary');
+                        completeBtn.classList.add('btn-success');
+                    }
+                } else {
+                    fbSpan.innerHTML = `✗ Неверно. Правильный ответ: ${data.correct_answer}`;
+                    fbSpan.className = 'answer-feedback wrong';
+                    if (completeBtn) {
+                        completeBtn.disabled = true;
+                        completeBtn.classList.remove('btn-success');
+                        completeBtn.classList.add('btn-secondary');
+                    }
+                }
+                setTimeout(() => { fbSpan.innerHTML = ''; }, 3000);
+            } catch (err) {
+                console.error(err);
+                fbSpan.innerHTML = 'Ошибка при проверке. Попробуйте ещё раз.';
+                fbSpan.className = 'answer-feedback wrong';
+                setTimeout(() => { fbSpan.innerHTML = ''; }, 3000);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+            }
+        });
+    });
+
+    document.querySelectorAll('.complete-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            const taskId = btn.dataset.taskId;
+            try {
+                const response = await fetch('/mark_completed', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({task_id: taskId})
+                });
+                const data = await response.json();
+                if (data.success) {
+                    if (data.completed) {
+                        btn.innerHTML = '<i class="fas fa-check"></i> Выполнено';
+                        btn.classList.remove('btn-secondary');
+                        btn.classList.add('btn-success');
+                    } else {
+                        btn.innerHTML = '<i class="fas fa-circle"></i> Отметить';
+                        btn.classList.remove('btn-success');
+                        btn.classList.add('btn-secondary');
+                    }
+                } else {
+                    alert(data.error);
+                }
+            } catch (err) { console.error(err); }
+        });
+    });
+
+    document.querySelectorAll('.solution-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const taskId = btn.dataset.taskId;
+            const panel = document.getElementById(`solution-${taskId}`);
+            if (panel) panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+        });
+    });
+</script>
+{% endblock %}

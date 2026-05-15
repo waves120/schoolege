@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Прогресс{% endblock %}
+{% block content %}
+<h2>📈 Ваш прогресс</h2>
+<div class="card p-4 mt-3">
+    <div class="mb-3">
+        <label>Всего решено задач: {{ completed }} из {{ total }}</label>
+        <div class="progress" style="height: 25px;">
+            <div class="progress-bar bg-success" role="progressbar" style="width: {{ (completed / total * 100) if total else 0 }}%;" aria-valuenow="{{ completed }}" aria-valuemin="0" aria-valuemax="{{ total }}">{{ completed }}/{{ total }}</div>
+        </div>
+    </div>
+    <h5>По уровням сложности</h5>
+    {% for diff, data in stats.items() %}
+        <div class="mb-2">
+            <span>{{ diff|capitalize }}</span>
+            <div class="progress">
+                <div class="progress-bar bg-{{ 'success' if diff=='easy' else 'warning' if diff=='hard' else 'danger' }}" style="width: {{ (data.completed / data.total * 100) if data.total else 0 }}%;">{{ data.completed }}/{{ data.total }}</div>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}
